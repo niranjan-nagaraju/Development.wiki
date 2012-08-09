@@ -1,2 +1,2 @@
 * *Get List Input*
-  mylist = eval(raw_input())
+  =mylist = eval(raw_input())=
