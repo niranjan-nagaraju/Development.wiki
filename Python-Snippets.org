@@ -1,10 +1,9 @@
 
-
-* Get List Input
+** Get List Input
 #+BEGIN_EXAMPLE 
   Get a list for an input
   mylist = eval(raw_input())
 #+END_EXAMPLE
 
-* Snippet2
+** Snippet2
 =snippet2=
