@@ -4,5 +4,8 @@
   mylist = eval(raw_input())
 #+END_EXAMPLE
 
-** Snippet2
-=snippet2=
+** Combine two lists into a list of pairs (zip)
+#+BEGIN_EXAMPLE 
+  zip list with its indices  
+  zip(mylist, range(1, len(mylist)+1))
+#+END_EXAMPLE
