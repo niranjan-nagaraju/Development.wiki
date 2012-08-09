@@ -1,2 +1,0 @@
-*Get List Input*
-+mylist = eval(raw_input())+
