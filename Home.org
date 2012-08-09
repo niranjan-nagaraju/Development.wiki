@@ -1,0 +1,4 @@
+Welcome to the Development wiki!
+
+Links:
+  [[http://github.com/niranjan-nagaraju/Development/wiki/][Python Snippets]]
