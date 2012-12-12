@@ -1,0 +1,304 @@
+#+STARTUP: odd
+#+STARTUP: hidestars
+
+#+TITLE: Notes from Foss.in 2012
+#+URL: http://www.hasgeek.tv/fossdotin
+
+
+* DATE: [2012-11-29 Thu]
+
+*** *Hacking Android Bootloaders*
+    #+AUTHOR: Sachin Patil, IIT-B
+***** Dual boot
+******* Primary from NAND
+******* Boot from SD card
+***** Boot
+***** /dev/mtd partition
+******* recovery (mtd0), boot(mtd1), splash, ...
+******* init.rc is at boot(mtd1)
+******* boot.img
+********* ramdisk/init.rc
+*********** has mount, set perms, start svcs.
+*********** replace the lines
+************* 'mount yaffs2...'
+********* kernel.gz
+********* ramdisk.gz
+***** JB.zip
+******* meta-inf/
+********* com/google/android/updater-script
+*********** mount(..)
+***** Erase  /dev/mtd1
+***** flash_image boot /sdcard/multiboot/bootsd.img
+***** reboot
+***** Links
+******* elinux.org/Android_Booting
+******* github.com/psachin/bootimg-script
+
+*** *Tips to optimize memory of Android Applications*
+    #+AUTHOR: Satyam Kandula, @ksatyam, Little eyes labs
+***** Heap sizes
+******* N1: 32M, NS: 48M, GNexus: 64M
+******* ActivityManager.getMemoryClass()
+********* /system/build.prop:
+*********** dalvik.vm.heap
+***** string.intern(), string.substring()
+******* or use char[] instead of string
+***** new HashMap() - 16 elements
+******* use hashmap(size) instead.
+
+*** *Wikidata*
+    #+AUTHOR: Lydia Pintscher, @nightrose, @wikidata
+***** wikimedia commons
+***** wikidata
+******* multilingual
+******* wikidata.org
+***** Phases
+******* infoboxes, lists
+***** micro contributions
+***** automate
+***** own instance (outside of wikimedia)
+******* e.g. government data
+***** JSON, RDF
+
+*** *Pushing Big Changes*
+    #+AUTHOR: Lennart Poettering, Redhat
+***** Pulse audio, systemd
+***** death-threats :D
+
+*** *Autotest hackspace*
+    #+AUTHOR: Poornima Nayak, IBM
+***** Automated testing framework
+***** Linux kernel
+***** Arch
+******* Clients
+********* Tests harness
+******* Servers
+********* Scheduling testruns, results, Get data, dispatcher
+******* DB and repos
+********* test results
+******* UI
+********* python web framework, Django
+***** Control file
+******* Tuning test parameters and control test execution
+***** Tests = Modules
+***** Continue tests across reboots
+******* when a testcase requires a reboot, for e.g.
+******* stepper APIs
+
+*** *Freeing the Device spectrum*
+    #+AUTHOR: Sebastian Kugler, @sebasje
+***** KDE Plasma Active
+***** Federated app store
+***** Mer - Meego + Maemo
+***** owncloud sync - file sync
+***** Semantic file browser
+***** integrated messaging suite
+
+*** *The CPU Hotplug infrastructure in Linux*
+    #+AUTHOR: Srivathsa S Bhat, IBM Linux Technology Centers
+***** Logical vs Physical hotplug
+******* physical hotplug requires firmware and h/w support. obviously!
+***** Logical hotplug
+******* lstency: ~10-100ms to 2s
+******* offline hotplug vs online hotplug
+***** Used in
+******* SMP Booting, shutdown
+******* suspend/resume, hibernate/restore
+********* requirement: on sleep, only one cpu should be active, all others should turn off and have interrrupts turned off.
+********* Just before invoking firmware suspend(/restore)
+*********** Remove all non-boot cpus
+*********** Add them back again on restore
+******* Dynamic logical paritioning on POWER servers
+******* RAS (Reliability and availability)
+********* when a cpu is detected to be faulty
+******* for power management (deep idle)
+********* low power state
+********* Runtime Offline/online of cpus based on load
+******* DLPAR (RAS)
+********* LPAR - Logical partition
+********* VMs
+********* Better hardware utilization
+***** Design aspects
+******* Every subsystem has a callback
+********* called whenever a cpu is going offline - notifications
+********* e.g. DOWN_PREAPARE
+*********** => Scheduler subsystem will stop load balancing using this cpu
+********* suspend/resume _FROZEN notifications (DOWN_PREPARE_FROZEN, etc)
+******* cpu offline uses stop_machine()
+******* Locking considerations
+********* readers & writers
+*********** Readers prevent cpu hotplug
+*********** writers perform hotplug
+*********** Readers - recursive -- multiple active readers
+*********** Writers - Exclusive mutex
+*********** Readers should be infrequent, else writer starvation
+********* Atomic sync for cpu offline
+*********** all readers -> preempt_disable()
+*********** stop_machine() at writer
+********* echo 1> /sys/devices/system/cpu*/online
+*********** acquire cpu hotplug lock
+*********** Invoke cpu_up_prepare notifier
+******* Issues and challenges
+********* stop_machine() stops all threads
+*********** preempt evreybody
+*********** should ideally stop just cpuX threads
+********* destroy and create per-cpu kthreads on every hotplug
+*********** interrupts disabled on one cpu
+************* all cpus that depend on it is stopped until online?!
+*********** SOLN: kthread park/unpark
+*********** SOLN: Have multiple stages of online/offline
+************* instead of just on/off
+********* Reliability
+*********** too many callbacks
+************* SOLN: Redesign to work w/o callbacks (except for module code)
+*********** multiple priorities and notifications
+************* SOLN: Bulk cpu hotplugs
+*********** SOLN: CPU quiescence
+******* Benefits
+********* faster boot/shutdown
+********* faster suspend/restore
+********* More battery life
+********* DLPAR on server systems
+******* Code
+********* kernel/cpu.c, smpboot.c
+********* cpu.h cpumask.h, smpboot.h
+
+
+
+* DATE: [2012-11-30 Fri]
+
+*** *DNSSEC at Mozilla*
+    #+AUTHOR: Shyam Mani
+***** RRSIG
+***** Chain of trust
+******* root signs .org, .org signs icann.org, etc...
+******* Only signing, no enc => backwards compatible
+***** S/w
+******* Bind, Unbound, Opendnssec
+***** dnssec -keygen (-f KSK) # Key signing key
+***** dnssec -settime
+***** dnssec -signzone (-S) # Zone signing
+***** dig +dnssec mozilla.org
+***** Links:
+******* http://bit.ly/dnssecorg
+
+*** *Systemd as the core OS*
+    #+AUTHOR:Lennart Poettering, Redhat
+***** Init system
+******* Replace inetd
+***** cgroups
+***** Also look at
+******* Busybox
+***** Manage high level os objects
+******* services - into cgroups
+******* Profiling builtin
+***** zero maintenance design
+***** sockets active feature
+***** Mininimized test Matrix
+******* agetty over mingetty and getty
+***** Read-only system image
+***** empty /etc
+***** Statelessness
+******* Boot should be stateless
+******* Nothing saved to disk
+******* The boot image should be self-contained
+***** watchdog support
+***** autofs
+***** pmutils
+***** Socket activation - Apple(launchd)
+******* Pull out socket information
+********* and preinitialize all the sockets at once.
+
+*** *Malloc - What's inside*
+    #+AUTHOR:Siddesh Poyarekar, Redhat
+***** libc/glibc
+******* kernel owns the memory
+******* libc only does address allocation
+******* kernel "maps" to physical memory
+***** brk() system call
+******* Extends data area
+***** mmap()
+******* anon mem maps
+******* non-contiguous memory blocks
+******* Generally used to map files to memory.
+***** Heap mgmt by libc
+******* extends and shrink using brk()
+******* malloc_state
+******* divided into chunks
+********* from any chunk, we'll know previous and next chunk sizes.
+******* Bins and fastbins
+********* fastbins - small chunks
+*********** not consolidated
+******* topchunk - memory that can be given back
+********* when it reaches a threshold, return it back to the system
+******* _Internal fragmentation_
+***** mmap and munmap()
+******* _External Fragmentation_
+******* Chunk ptr
+********* IS_MMAPPED
+***** Threshold
+******* msllopt()
+******* MALLOC_MMAP_THRESHOLD_
+******* MALLOC_TRIM_THRESHOLD_
+******* Dynamic thresholds - 128k - 32M
+***** Arenas - uses mmap()
+******* Generalized concept of a heap
+******* main_arena - main process heap
+******* Threads
+******* list of heaps allocated through brk() -> arena
+******* _Per-thread arenas_
+******* setrlimits and getrlimits - wont be accurate
+********* cgroups
+******* sourceware/glibc
+***** When implementing your own memory pools,
+******* _Use mmap() instead of malloc()_
+********* reduces the overhead
+
+
+* DATE: [2012-12-01 Sat]
+
+*** *Scalable Parallel Programming Techniques*
+    #+AUTHOR: Ulrich Drepper
+***** Mistakes
+******* Wrong locking order/deadlock
+******* forget locking
+***** Coarse grained vs fine grained locking
+******* Coarse
+********* Easier to use
+********* Few locks
+********* ltd perf
+********* low locking overhead
+******* Fine
+********* Hard
+********* lots of locks
+********* speed up
+********* high locking overhead
+******* 2 states
+********* 3 locks
+*********** 2 for each state
+*********** 1 for the overlapping state
+********* 7 locks for 3 states and so on
+********* Alternative
+*********** *Lock ordering*
+************* [lock1&2]
+***** Locking info
+******* Futex
+***** Precedences
+******* holder or waiter
+******* Priority inversion, priority inheritance
+******* Scheduler has little info
+***** Alternate approach
+******* Haskell
+********* Functional programming
+********* no side effects
+********* Use monads to express I/O
+*********** because I/O has side-effects
+************* e.g. printing might cause changes
+********* Lazy evaluation
+*********** [1..]
+***** Explicit dependencies
+******* Threadpool
+***** C++ 11 Futures
+******* lazy evaluation
+
+
