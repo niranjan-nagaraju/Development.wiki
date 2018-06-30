@@ -31,3 +31,5 @@ OR we supplant {a,b} if we find another b' st b' <= b but not <a,
 for e.g., at {2,7} if we encounter 4, then we replace {2,7} with {2,4}
 
 Then on, we just keep trying to supplant {a,b} or we are done as soon as we find an x >= b
+
+[Link to Python solution](https://github.com/niranjan-nagaraju/Development/blob/master/python/leetcode/inc_sequence_3/inc_seq_3.py)
