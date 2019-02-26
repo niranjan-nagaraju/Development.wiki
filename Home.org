@@ -1,6 +1,17 @@
 ** Welcome to the Development wiki!
 
 ** Links:
+#+BEGIN_QUOTE
   [[https://github.com/niranjan-nagaraju/Development/wiki/Python-Snippets][Python Snippets]]
 
+#+END_QUOTE
+
+#+BEGIN_QUOTE
   [[https://github.com/niranjan-nagaraju/Development/wiki/Leetcode-334.-Increasing-Triplet-Subsequence-::-Solution-approach][Leetcode 334. Increasing Triplet Subsequence :: Solution approach]]
+
+#+END_QUOTE
+
+** Cheatsheets
+#+BEGIN_QUOTE
+[[https://github.com/niranjan-nagaraju/Development/wiki/Git-cheatsheet][Git]]
+#+END_QUOTE
