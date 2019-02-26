@@ -1,0 +1,364 @@
+#+TITLE: Git cheatsheet
+#+AUTHOR: Niranjan Nagaraju
+
+* git config (~/.gitconfig)
+#+BEGIN_EXAMPLE
+  $ git config --global user.name "John Doe"
+  $ git config --global user.email johndoe@example.com
+  $ git config --global core.editor emacs
+  $ git config --global merge.tool vimdiff
+#+END_EXAMPLE
+
+* ~/.gitignore [.a, .o and temporary files from emacs]
+#+BEGIN_EXAMPLE
+  $ cat .gitignore
+  *.[oa]
+  *~
+#+END_EXAMPLE
+
+* .gitignore grammar
+#+BEGIN_EXAMPLE
+ # a comment - this is ignored
+ # no .a files
+ *.a
+ # but do track lib.a, even though you're ignoring .a files above
+ !lib.a
+ # only ignore the root TODO file, not subdir/TODO
+ /TODO
+ # ignore all files in the build/ directory
+ build/
+ # ignore doc/notes.txt, but not doc/server/arch.txt
+ doc/*.txt
+ # ignore all .txt files in the doc/ directory
+ doc/**/*.txt
+#+END_EXAMPLE
+
+* Git aliases
+#+BEGIN_EXAMPLE
+$ git config --global alias.co checkout
+$ git config --global alias.br branch
+$ git config --global alias.ci commit
+$ git config --global alias.st status
+$ git config --global alias.unstage 'reset HEAD --'
+$ git config --global alias.last 'log -1 HEAD'
+$ git config --global alias.visual '!gitk'
+#+END_EXAMPLE
+
+* List global config
+#+BEGIN_EXAMPLE
+    + git config --list
+#+END_EXAMPLE
+
+* Basics
+*** Basic commands
+#+BEGIN_EXAMPLE
+    $ git init
+    $ git add *.c
+    $ git add README
+    $ git commit -m 'initial project version'
+    $ git push origin master
+#+END_EXAMPLE
+
+*** git add
+#+BEGIN_EXAMPLE
+    + Edit <file>
+    + git add <file>
+    + Edit <file> again
+      + git status (now shows <file> as both staged and unstaged)
+      + git commit <---- Will commit last edit
+#+END_EXAMPLE
+
+*** git diff
+***** Diff on staged area
+#+BEGIN_EXAMPLE
+      git diff --cached // git diff --staged
+      --- {Staged but not committed} Vs {previously committed}
+#+END_EXAMPLE
+
+*** git rm
+***** remove accidentally staged file
+#+BEGIN_EXAMPLE
+      $ git rm --cached readme.txt
+#+END_EXAMPLE
+***** remove using wildcards
+#+BEGIN_EXAMPLE
+      $ git rm log/\*.log
+#+END_EXAMPLE
+
+*** Commit
+***** Skip 'git add'
+#+BEGIN_EXAMPLE
+      git commit -am <msg> 
+#+END_EXAMPLE
+***** Show changes from a commit
+#+BEGIN_EXAMPLE
+      git show <commit-hash>
+#+END_EXAMPLE
+***** Ammend after commit
+#+BEGIN_EXAMPLE
+      $ git commit -m 'initial commit'
+      $ git add forgotten_file
+      $ git commit --amend
+#+END_EXAMPLE
+***** Ammend commit message before push
+#+BEGIN_EXAMPLE
+      $ git commit --amend -m "New commit message"
+#+END_EXAMPLE
+***** Undo last commit
+#+BEGIN_EXAMPLE
+      git reset --hard HEAD~1
+#+END_EXAMPLE
+***** Commit only current directory
+#+BEGIN_EXAMPLE
+      git commit -m "<blah>" -- .
+#+END_EXAMPLE
+***** Commit specific directory
+#+BEGIN_EXAMPLE
+      git commit -m "<blah>" -- <dir>
+#+END_EXAMPLE
+
+
+* Undo
+*** Unstage (Undo staged file) 
+***** This just unstages the <file>, => won't erase your changes. -> follow by checkout if changes need to be discarded.
+#+BEGIN_EXAMPLE
+      $ git reset HEAD <file>
+#+END_EXAMPLE
+
+*** Discard changes (Undo unstaged changes)
+#+BEGIN_EXAMPLE
+    $ git checkout -- <file>
+#+END_EXAMPLE
+
+*** Revert to a specific commit
+#+BEGIN_EXAMPLE
+    $ git checkout <SHA1 hash> file/to/restore
+#+END_EXAMPLE
+
+*** Revert to last committed version
+#+BEGIN_EXAMPLE
+    $ git checkout HEAD file/to/restore
+#+END_EXAMPLE
+
+*** last but one commit
+#+BEGIN_EXAMPLE
+    $ git checkout HEAD~1 file/to/restore
+#+END_EXAMPLE
+    
+*** Rewrite history (undo some commit in the past)
+#+BEGIN_EXAMPLE
+    + rebase
+      + http://christoph.ruegg.name/blog/git-howto-revert-a-commit-already-pushed-to-a-remote-reposit.html
+      + git rebase -i dd61ab32^
+#+END_EXAMPLE
+
+*** Reset last commit (committed but not pushed)
+#+BEGIN_EXAMPLE
+    + git reset --hard HEAD~1
+#+END_EXAMPLE
+
+
+* Remotes
+*** List remotes
+#+BEGIN_EXAMPLE
+     + git remote
+     + git remote -v
+#+END_EXAMPLE
+*** Add remote
+#+BEGIN_EXAMPLE
+    $ git remote add pb git://github.com/paulboone/ticgit.git
+
+    $ git remote -v
+    origin  git://github.com/schacon/ticgit.git
+    pb  git://github.com/paulboone/ticgit.git
+
+    $ git fetch pb
+#+END_EXAMPLE
+
+*** fetch vs pull
+#+BEGIN_EXAMPLE
+    pull == fetch + merge
+#+END_EXAMPLE
+
+*** push
+#+BEGIN_EXAMPLE
+    $ git push [remote] [branch]
+    $ git push origin master
+#+END_EXAMPLE
+
+*** Inspecting a remote
+#+BEGIN_EXAMPLE
+    $ git remote show origin
+    * remote origin
+    URL: git://github.com/schacon/ticgit.git
+    Remote branch merged with 'git pull' while on branch master
+      master
+    Tracked remote branches
+      master
+      ticgit
+#+END_EXAMPLE
+
+*** Rename/rm remotes
+#+BEGIN_EXAMPLE
+    $ git remote rm <remote>
+    $ git remote rename <remote> <renamed-remote>
+#+END_EXAMPLE
+
+
+* Tags
+*** Create a tag
+#+BEGIN_EXAMPLE
+    $ git tag -a v1.4 -m 'my version 1.4' 
+#+END_EXAMPLE
+*** pushing tags
+#+BEGIN_EXAMPLE
+    $ git push origin v1.4
+    $ git push origin --tags
+#+END_EXAMPLE
+
+
+* Branching
+*** Branches
+#+BEGIN_EXAMPLE
+    + Git Objects
+      [commit object] -> [tree object] -> \ -> [blob]  
+                                          \ -> [blob]
+                                          \ -> [blob]
+    + branch == pointer to commit object.
+    + Default branch -> master
+    + HEAD -> pointer to current branch.
+#+END_EXAMPLE
+*** Create a branch
+#+BEGIN_EXAMPLE
+    $ git branch testing
+#+END_EXAMPLE
+*** Switch to a branch
+#+BEGIN_EXAMPLE
+    $ git checkout testing
+#+END_EXAMPLE
+*** Create and switch to a branch
+#+BEGIN_EXAMPLE
+    $ git checkout -b testing
+#+END_EXAMPLE
+*** See last commit on each branch
+#+BEGIN_EXAMPLE
+    git branch -v
+#+END_EXAMPLE
+*** Push local branch to remote
+#+BEGIN_EXAMPLE
+    git push -u origin <branch>
+#+END_EXAMPLE
+*** merging branches
+#+BEGIN_EXAMPLE
+    $ git checkout master
+    $ git merge testing
+#+END_EXAMPLE
+*** Deleting a branch
+#+BEGIN_EXAMPLE
+    $ git branch -d testing
+#+END_EXAMPLE
+*** 3-way merge
+#+BEGIN_EXAMPLE
+    [c0] <- [c1] <- [c2] <- [c4 | master]
+                     \
+                       <-    [c3] <- [c5 | branch2]
+
+    ===>
+
+    [c0] <- [c1] <- [c2] <- [c4] <-      <-     <-   [c6 | master]
+                     \                                   /
+                       <-    [c3] <- [c5 | branch2]   <- 
+#+END_EXAMPLE
+*** git mergetool
+#+BEGIN_EXAMPLE
+    Launches vimdiff or a configured merge tool
+#+END_EXAMPLE
+*** Show current branches
+#+BEGIN_EXAMPLE
+    $ git branch
+      iss53
+    * master
+      testing
+#+END_EXAMPLE
+*** show merged and non-merged branches
+#+BEGIN_EXAMPLE
+    $ git branch --merged
+    $ git branch --no-merged
+#+END_EXAMPLE
+*** *Deleting an 'unmerged' branch will fail*
+***** Force delete
+#+BEGIN_EXAMPLE
+      $ git branch -D unmerged
+#+END_EXAMPLE
+*** rebase
+#+BEGIN_EXAMPLE
+    [c0] <- [c1] <- [c2] <- [c4 | master]
+                     \
+                       <-    [c3] <- [c5 | branch2]
+
+    ===>
+
+    [c0] <- [c1] <- [c2] <- [c4] <-  [c3'] <- [c5' | master | branch2] 
+#+END_EXAMPLE
+
+******* rebase (replay) from server and client onto branches master branch
+#+BEGIN_EXAMPLE
+	$ git rebase --onto master server client
+#+END_EXAMPLE
+                       	   
+
+*** Delete a remote branch
+#+BEGIN_EXAMPLE
+    $ git push origin :serverfix
+    To git@github.com:schacon/simplegit.git
+    - [deleted]         serverfix
+
+    $ git push origin --delete <branchName>
+#+END_EXAMPLE
+
+
+* Navigate between commits
+  + Switch to a previous commit (Move HEAD to some previous commit)
+#+BEGIN_EXAMPLE
+    + git checkout <commit-id>
+#+END_EXAMPLE
+  + Post checkout to a previous commit, Switch back to latest commit
+#+BEGIN_EXAMPLE
+    + git checkout <branchname>
+#+END_EXAMPLE
+
+
+* Links and references
+#+BEGIN_EXAMPLE
+  http://git-scm.com/documentation
+  https://git.wiki.kernel.org/index.php/GitSubmoduleTutorial
+#+END_EXAMPLE
+
+
+
+* feature commit workflow
+#+BEGIN_EXAMPLE
+create <new branch> at repo/master or repo/dev 
+   // OR
+  git checkout -b feature_branch
+  git push -u origin feature_branch
+
+git fetch origin -- should sync <new branch>
+
+git checkout -b <new branch> origin/<new branch>
+
+add, commit
+
+git branch -vv
+
+git push origin <new branch>:<new branch>
+
+pull request
+
+merge 
+(remove remote branch after merging)
+
+git branch --merged 
+(remove locally too)
+git branch -d <new branch>
+#+END_EXAMPLE
